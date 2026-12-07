@@ -8,7 +8,6 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 
 def _get_config(key: str, default: str = "") -> str:
-    """Read a config value from environment variables or Streamlit Secrets."""
     val = os.getenv(key)
     if val:
         return val.strip()
@@ -21,7 +20,6 @@ def _get_config(key: str, default: str = "") -> str:
 
 
 def _resolve_cookie_file() -> str | None:
-    """Return path to cookies.txt on disk or write YT_COOKIES secret to /tmp."""
     cookies_path = _get_config("YT_COOKIES_PATH", "cookies.txt")
     if os.path.exists(cookies_path):
         return cookies_path
@@ -41,9 +39,14 @@ def download_youtube_audio(url: str) -> str:
     ydl_opts = {
         "format": "bestaudio/best",
         "outtmpl": output_path,
-        "source_address": "0.0.0.0",  # Force IPv4 to avoid cloud IPv6 /64 blocks
+        "source_address": "0.0.0.0",
         "js_runtimes": {"deno": {}, "node": {}},
         "remote_components": ["ejs:github"],
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["visionos", "web_embedded", "web_safari"],
+            }
+        },
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -55,12 +58,10 @@ def download_youtube_audio(url: str) -> str:
     }
 
     cookie_file = _resolve_cookie_file()
-    browser = _get_config("YT_BROWSER")
+    print(f"[yt-dlp] Cookies loaded: {bool(cookie_file)}")
 
     if cookie_file:
         ydl_opts["cookiefile"] = cookie_file
-    elif browser:
-        ydl_opts["cookiesfrombrowser"] = tuple(browser.split(":"))
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -71,7 +72,6 @@ def download_youtube_audio(url: str) -> str:
 
 
 def convert_to_wav(input_path: str) -> str:
-    """Convert any audio/video file to 16kHz mono WAV format using pydub."""
     output_path = os.path.splitext(input_path)[0] + "_converted.wav"
     audio = AudioSegment.from_file(input_path)
     audio = audio.set_channels(1).set_frame_rate(16000)
