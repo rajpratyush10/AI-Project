@@ -7,7 +7,7 @@ from core.summeriser import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
 from core.rag_engine import build_rag_chain, ask_question
 
-load_dotenv()
+load_dotenv(override=True)
 
 # ─── Page Config ────────────────────────────────────────────────────────────────
 st.set_page_config(
