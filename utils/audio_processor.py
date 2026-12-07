@@ -22,9 +22,11 @@ def _get_config(key: str, default: str = "") -> str:
 def _resolve_cookie_file() -> str | None:
     cookies_path = _get_config("YT_COOKIES_PATH", "cookies.txt")
     if os.path.exists(cookies_path):
+        print(f"[yt-dlp] Using cookie file on disk: {cookies_path}")
         return cookies_path
 
     cookies_content = _get_config("YT_COOKIES")
+    print(f"[yt-dlp] YT_COOKIES secret loaded: {bool(cookies_content)} (length={len(cookies_content)})")
     if cookies_content:
         tmp_cookie_path = "/tmp/yt_cookies.txt"
         with open(tmp_cookie_path, "w", encoding="utf-8") as f:
@@ -42,11 +44,6 @@ def download_youtube_audio(url: str) -> str:
         "source_address": "0.0.0.0",
         "js_runtimes": {"deno": {}, "node": {}},
         "remote_components": ["ejs:github"],
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["visionos", "web_embedded", "web_safari"],
-            }
-        },
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -58,8 +55,6 @@ def download_youtube_audio(url: str) -> str:
     }
 
     cookie_file = _resolve_cookie_file()
-    print(f"[yt-dlp] Cookies loaded: {bool(cookie_file)}")
-
     if cookie_file:
         ydl_opts["cookiefile"] = cookie_file
 

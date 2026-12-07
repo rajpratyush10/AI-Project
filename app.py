@@ -1,5 +1,6 @@
 import streamlit as st
 import time
+import os
 from dotenv import load_dotenv
 from utils.audio_processor import process_input
 from core.transcriber import transcribe_all
@@ -543,3 +544,14 @@ else:
             <span class="badge badge-green">RAG Chat</span>
         </div>
     </div>""", unsafe_allow_html=True)
+
+uploaded_file = st.file_uploader(
+    "Or Upload Audio/Video File",
+    type=["mp3", "mp4", "wav", "m4a", "mpeg", "webm"],
+)
+
+if uploaded_file is not None:
+    temp_path = os.path.join("/tmp", uploaded_file.name)
+    with open(temp_path, "wb") as f:
+        f.write(uploaded_file.getbuffer())
+    source_input = temp_path  # pass this to process_input(source_input)    
